@@ -1,0 +1,9 @@
+#!/bin/bash
+# Source this file to load environment variables.
+
+run() {
+    set -a
+    source .env.local
+    set +a
+}
+run
