@@ -1,0 +1,119 @@
+# AI Foundry prototype – Supabase database (T16b)
+
+Database for the AI Foundry prototype: tables, access rules (row-level security), fictional seed data and test accounts.
+
+## How to set it up
+
+Run the files in order in the Supabase **SQL Editor** (project region: EU).
+
+| Step | File | What it does |
+|---|---|---|
+| 1 | `01_schema.sql` | Creates the tables |
+| 2 | `02_security.sql` | Switches on row-level security and adds the access rules and summary functions |
+| 3 | `03_seed.sql` | Loads the fictional test data (Task-9, LAF-13): 15 requests, 19 people, decisions and benefits |
+| 4 | Dashboard | Create the 5 test users in **Authentication → Users → Add user** (tick *Auto Confirm User*) |
+| 5 | `04_test_accounts.sql` | Links each test user to a person and a role |
+| 6 | `05_checks.sql` | Checks what each role can see |
+
+## Data model
+
+```mermaid
+erDiagram
+    PEOPLE ||--o{ OPPORTUNITIES : "requests / owns / assesses"
+    PEOPLE ||--o| PROFILES : "signs in as"
+    OPPORTUNITIES ||--o{ DECISIONS : "has history of"
+    OPPORTUNITIES ||--o{ BENEFITS : "records"
+    OPPORTUNITIES |o--o{ OPPORTUNITIES : "duplicate of"
+    STAGES ||--o{ OPPORTUNITIES : "current stage"
+    BENEFIT_CATEGORIES ||--o{ BENEFITS : "category"
+    REASON_CODES ||--o{ DECISIONS : "reason"
+
+    OPPORTUNITIES {
+        text ref PK "AIF-001, one reference from start to finish"
+        text title
+        text stage FK
+        uuid requester_id FK
+        uuid business_owner_id FK
+        boolean business_owner_tested
+        boolean personal_data
+        text dpia_status
+        boolean is_restricted
+    }
+    DECISIONS {
+        bigint id PK
+        text ref FK
+        text outcome
+        text reason_code FK
+        text reason_text "plain-language reason for the requester"
+        uuid decided_by FK
+        timestamptz decided_at
+    }
+    BENEFITS {
+        bigint id PK
+        text ref FK
+        text category FK
+        numeric est_hours_per_year
+        numeric actual_hours_per_year
+        numeric est_gbp_per_year
+        numeric actual_gbp_per_year
+    }
+    PEOPLE {
+        uuid id PK
+        text full_name
+        text department
+    }
+    PROFILES {
+        uuid id PK "Supabase Auth user"
+        uuid person_id FK
+        text app_role "requester, dpm, engineer, governance"
+    }
+```
+
+## Stages
+
+The six agreed stages: **Review, In progress, Live, Paused, Deferred, Closed**. They are stored in the `stages` table, so they can be renamed or added to without changing the structure. How the request flow (T06) maps onto them:
+
+| Request flow step | Stage |
+|---|---|
+| 1 Submission, 3 Triage | Review |
+| 4 More information required | Paused |
+| 5 Deferred | Deferred |
+| 2 Duplicate, 6 Rejected / redirected, 7 No build required | Closed (reason recorded in `decisions`) |
+| 8 Delivery, 9 Testing, 10 Go-live check | In progress |
+| Live, 11 Post-implementation review | Live |
+
+## Access rules
+
+| Role | Requests | Decisions and benefits | Summaries |
+|---|---|---|---|
+| Requester | Own only; can submit; can reply when Paused | For own requests | No |
+| Digital Project Manager | All; manages them | All; records decisions | Yes |
+| AI Foundry Engineer | All except restricted ones not assigned to them; edits assigned ones | For requests they can see | Yes |
+| Governance | None | None | Yes (totals only) |
+
+Rules built into the data:
+- **Go-live check:** a request cannot be Live without a named business owner who has tested it.
+- **Decision history** cannot be edited or deleted.
+- Each decision's **reason code must match its outcome**; a deferral needs a **revisit date**.
+- **Estimated and actual benefits** are separate columns and are never added together; each benefit is counted once per request.
+
+## Test accounts
+
+All made up. Passwords are shared privately with the team, never in GitHub.
+
+| Email | Person | Role |
+|---|---|---|
+| sabrina.requester@example.com | Sabrina Talukder | Requester (owns AIF-015) |
+| oliver.requester@example.com | Oliver Pembridge | Requester (owns AIF-010) |
+| khadar.dpm@example.com | Khadar Elmi | Digital Project Manager |
+| tariq.engineer@example.com | Tariq Al-Rashidi | AI Foundry Engineer |
+| wanjiru.governance@example.com | Wanjiru Kamau | Governance |
+
+## Keys
+
+- The app uses the project URL and the **anon / publishable key**, stored in a `.env` file that is listed in `.gitignore`. This key is safe in the browser because the access rules protect the data.
+- The **service_role / secret key** and the database password are **never** committed or used in the app.
+
+## Data
+
+All people and requests are fictional test data. No real personal data is used.
