@@ -1,0 +1,972 @@
+{
+ "people": [
+  {
+   "id": "p01",
+   "full_name": "Ayesha Siddiqui",
+   "department": "Finance",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p02",
+   "full_name": "Lucy Thwaite",
+   "department": "Admissions",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p03",
+   "full_name": "Tomasz Zieliński",
+   "department": "IT",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p04",
+   "full_name": "Niamh Devlin",
+   "department": "Procurement",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p05",
+   "full_name": "Priya Venkatesan",
+   "department": "Registry",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p06",
+   "full_name": "Desmond Rowe",
+   "department": "Finance",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p07",
+   "full_name": "Elif Aksoy",
+   "department": "HR",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p08",
+   "full_name": "Liang Haoran",
+   "department": "Marketing and Communications",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p09",
+   "full_name": "Efua Mensah",
+   "department": "Procurement",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p10",
+   "full_name": "Oliver Pembridge",
+   "department": "HR",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p11",
+   "full_name": "Folasade Adebanjo",
+   "department": "Admissions",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p12",
+   "full_name": "Morag Sinclair",
+   "department": "Registry",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p13",
+   "full_name": "Rhys Prydderch",
+   "department": "Marketing and Communications",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p14",
+   "full_name": "Dinesh Jayawardena",
+   "department": "Library",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p15",
+   "full_name": "Sabrina Talukder",
+   "department": "Library",
+   "job_role": "Staff member"
+  },
+  {
+   "id": "p16",
+   "full_name": "Lucas Valadares",
+   "department": "LSBU Digital",
+   "job_role": "Digital Project Manager (triage)"
+  },
+  {
+   "id": "p17",
+   "full_name": "Khadar Elmi",
+   "department": "LSBU Digital",
+   "job_role": "Digital Project Manager"
+  },
+  {
+   "id": "p18",
+   "full_name": "Tariq Al-Rashidi",
+   "department": "LSBU Digital",
+   "job_role": "AI Foundry Engineer"
+  },
+  {
+   "id": "p19",
+   "full_name": "Wanjiru Kamau",
+   "department": "Finance and Infrastructure Panel",
+   "job_role": "Governance (read-only summaries)"
+  }
+ ],
+ "stages": [
+  {
+   "name": "Review",
+   "sort_order": 1,
+   "description": "Received and being looked at: triage, then scoping with the requester"
+  },
+  {
+   "name": "In progress",
+   "sort_order": 2,
+   "description": "Accepted: waiting to start, being built, or being tested and signed off by the business owner"
+  },
+  {
+   "name": "Live",
+   "sort_order": 3,
+   "description": "Ready to use; benefits are checked after it has been in use for a while"
+  },
+  {
+   "name": "Paused",
+   "sort_order": 4,
+   "description": "Waiting on someone (the requester or a check) before it can move on"
+  },
+  {
+   "name": "Deferred",
+   "sort_order": 5,
+   "description": "A good idea, but not now; has a date to look at it again"
+  },
+  {
+   "name": "Closed",
+   "sort_order": 6,
+   "description": "Not going ahead: declined, duplicate, redirected or solved with advice (reason in Status)"
+  }
+ ],
+ "benefitCategories": [
+  {
+   "name": "Efficiency",
+   "unit": "hours",
+   "sort_order": 1
+  },
+  {
+   "name": "Financial",
+   "unit": "pounds",
+   "sort_order": 2
+  },
+  {
+   "name": "Service",
+   "unit": "words",
+   "sort_order": 3
+  },
+  {
+   "name": "Risk reduction",
+   "unit": "words",
+   "sort_order": 4
+  },
+  {
+   "name": "Data",
+   "unit": "words",
+   "sort_order": 5
+  },
+  {
+   "name": "Strategic",
+   "unit": "words",
+   "sort_order": 6
+  }
+ ],
+ "reasonCodes": [
+  {
+   "code": "STRATEGIC_ALIGNMENT",
+   "outcome": "accepted"
+  },
+  {
+   "code": "SUFFICIENT_BENEFITS",
+   "outcome": "accepted"
+  },
+  {
+   "code": "ACCEPTABLE_RISK",
+   "outcome": "accepted"
+  },
+  {
+   "code": "MISSING_REQUIREMENTS",
+   "outcome": "needs_information"
+  },
+  {
+   "code": "UNCLEAR_SCOPE",
+   "outcome": "needs_information"
+  },
+  {
+   "code": "MISSING_BUSINESS_JUSTIFICATION",
+   "outcome": "needs_information"
+  },
+  {
+   "code": "INSUFFICIENT_EVIDENCE",
+   "outcome": "needs_information"
+  },
+  {
+   "code": "LOW_PRIORITY",
+   "outcome": "deferred"
+  },
+  {
+   "code": "RESOURCE_CONSTRAINTS",
+   "outcome": "deferred"
+  },
+  {
+   "code": "OUTSTANDING_DEPENDENCY",
+   "outcome": "deferred"
+  },
+  {
+   "code": "AWAITING_BUDGET",
+   "outcome": "deferred"
+  },
+  {
+   "code": "INSUFFICIENT_BUSINESS_JUSTIFICATION",
+   "outcome": "declined"
+  },
+  {
+   "code": "UNACCEPTABLE_RISK",
+   "outcome": "declined"
+  },
+  {
+   "code": "EXISTING_REQUEST",
+   "outcome": "duplicate"
+  },
+  {
+   "code": "DUPLICATE_SUBMISSION",
+   "outcome": "duplicate"
+  },
+  {
+   "code": "FOR_OUTSIDE_TEAM",
+   "outcome": "redirected"
+  },
+  {
+   "code": "EXISTING_FUNCTIONALITY_AVAILABLE",
+   "outcome": "no_build_required"
+  },
+  {
+   "code": "MANUAL_WORKAROUND_ACCEPTABLE",
+   "outcome": "no_build_required"
+  }
+ ],
+ "opportunities": [
+  {
+   "ref": "AIF-001",
+   "title": "Monthly budget report built by hand",
+   "description": "Two staff copy figures from finance exports into a spreadsheet every month to send budget holders their spend report.",
+   "department": "Finance",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p01",
+   "stage": "Live",
+   "status_detail": "Live – benefits measured",
+   "status_since": "2026-11-02",
+   "submitted_on": "2026-03-09",
+   "personal_data": false,
+   "financial_data": true,
+   "dpia_status": "Not needed",
+   "is_restricted": false,
+   "assessor_id": "p17",
+   "engineer_id": null,
+   "business_owner_id": "p01",
+   "business_owner_tested": true,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-002",
+   "title": "Applicants chasing their offer status",
+   "description": "Applicants email to ask where their offer is, and staff answer each email by hand.",
+   "department": "Admissions",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p02",
+   "stage": "Live",
+   "status_detail": "Live – business owner tested and signed off",
+   "status_since": "2026-10-05",
+   "submitted_on": "2026-06-15",
+   "personal_data": true,
+   "financial_data": false,
+   "dpia_status": "Done",
+   "is_restricted": false,
+   "assessor_id": "p17",
+   "engineer_id": null,
+   "business_owner_id": "p02",
+   "business_owner_tested": true,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-003",
+   "title": "Paying for software licences nobody uses",
+   "description": "IT renews software licences every year, but checking who actually uses them is a manual job, so unused licences keep being paid for.",
+   "department": "IT",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p03",
+   "stage": "In progress",
+   "status_detail": "Testing and business sign-off",
+   "status_since": "2026-11-09",
+   "submitted_on": "2026-07-20",
+   "personal_data": false,
+   "financial_data": true,
+   "dpia_status": "Not needed",
+   "is_restricted": false,
+   "assessor_id": "p17",
+   "engineer_id": "p18",
+   "business_owner_id": "p03",
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-004",
+   "title": "Contract renewal dates in a personal spreadsheet",
+   "description": "Supplier contract renewal dates are tracked in one officer's spreadsheet. Nobody else can see it, and renewals are sometimes missed.",
+   "department": "Procurement",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p04",
+   "stage": "In progress",
+   "status_detail": "Being built",
+   "status_since": "2026-11-02",
+   "submitted_on": "2026-08-24",
+   "personal_data": false,
+   "financial_data": true,
+   "dpia_status": "Not needed",
+   "is_restricted": true,
+   "assessor_id": "p16",
+   "engineer_id": "p18",
+   "business_owner_id": "p04",
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-005",
+   "title": "Booking rooms for exam invigilators",
+   "description": "Rooms for invigilator briefings are booked by email and a shared calendar, which takes hours each exam period.",
+   "department": "Registry",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p05",
+   "stage": "Deferred",
+   "status_detail": "Deferred – look again in September 2027",
+   "status_since": "2026-09-18",
+   "submitted_on": "2026-09-07",
+   "personal_data": false,
+   "financial_data": false,
+   "dpia_status": "Not needed",
+   "is_restricted": false,
+   "assessor_id": "p16",
+   "engineer_id": null,
+   "business_owner_id": null,
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-006",
+   "title": "Staff asking about expense claim status",
+   "description": "The requester asked for an AI chatbot to answer staff questions about their expense claims. Most questions are just 'has it been paid?'.",
+   "department": "Finance",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p06",
+   "stage": "In progress",
+   "status_detail": "Accepted as simple automation – waiting to start",
+   "status_since": "2026-10-26",
+   "submitted_on": "2026-09-14",
+   "personal_data": false,
+   "financial_data": true,
+   "dpia_status": "Not needed",
+   "is_restricted": false,
+   "assessor_id": "p16",
+   "engineer_id": null,
+   "business_owner_id": "p06",
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-007",
+   "title": "Leaver form sent to five teams by email",
+   "description": "Managers fill in a Word leaver form and email it to HR, IT, Payroll and Estates, and each team re-types the details.",
+   "department": "HR",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p07",
+   "stage": "Paused",
+   "status_detail": "Approved – waiting for data protection check (DPIA)",
+   "status_since": "2026-11-04",
+   "submitted_on": "2026-09-28",
+   "personal_data": true,
+   "financial_data": false,
+   "dpia_status": "In progress",
+   "is_restricted": true,
+   "assessor_id": "p17",
+   "engineer_id": null,
+   "business_owner_id": "p07",
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-008",
+   "title": "AI to write all social media posts",
+   "description": "The requester wants a public AI tool to write and post LSBU's social media content automatically.",
+   "department": "Marketing and Communications",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p08",
+   "stage": "Closed",
+   "status_detail": "Closed – declined",
+   "status_since": "2026-10-16",
+   "submitted_on": "2026-10-05",
+   "personal_data": false,
+   "financial_data": false,
+   "dpia_status": "Not needed",
+   "is_restricted": false,
+   "assessor_id": "p16",
+   "engineer_id": null,
+   "business_owner_id": null,
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-009",
+   "title": "New supplier bank details collected by email",
+   "description": "New suppliers email their bank details, which are then typed into the finance system by hand.",
+   "department": "Procurement",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p09",
+   "stage": "Closed",
+   "status_detail": "Closed – redirected to Finance Systems",
+   "status_since": "2026-10-19",
+   "submitted_on": "2026-10-12",
+   "personal_data": false,
+   "financial_data": true,
+   "dpia_status": "Not needed",
+   "is_restricted": false,
+   "assessor_id": "p16",
+   "engineer_id": null,
+   "business_owner_id": null,
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-010",
+   "title": "Reminders for probation reviews",
+   "description": "Managers sometimes forget staff probation review dates, and HR chases them by email.",
+   "department": "HR",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p10",
+   "stage": "Closed",
+   "status_detail": "Closed – solved with advice",
+   "status_since": "2026-10-26",
+   "submitted_on": "2026-10-19",
+   "personal_data": false,
+   "financial_data": false,
+   "dpia_status": "Not needed",
+   "is_restricted": false,
+   "assessor_id": "p16",
+   "engineer_id": null,
+   "business_owner_id": null,
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-011",
+   "title": "Clearing call-backs spread across spreadsheets",
+   "description": "During Clearing, call notes are kept in several spreadsheets, so it's hard to see who has been called back.",
+   "department": "Admissions",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p11",
+   "stage": "Review",
+   "status_detail": "Scoping with the requester",
+   "status_since": "2026-10-29",
+   "submitted_on": "2026-10-21",
+   "personal_data": true,
+   "financial_data": false,
+   "dpia_status": "Required",
+   "is_restricted": false,
+   "assessor_id": "p17",
+   "engineer_id": null,
+   "business_owner_id": null,
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-012",
+   "title": "\"Exams admin takes forever – can AI fix it?\"",
+   "description": "One-line request with no detail about which task, how often or how many people.",
+   "department": "Registry",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p12",
+   "stage": "Paused",
+   "status_detail": "Waiting on requester (2 reminders sent)",
+   "status_since": "2026-10-28",
+   "submitted_on": "2026-10-22",
+   "personal_data": null,
+   "financial_data": null,
+   "dpia_status": "Not needed",
+   "is_restricted": false,
+   "assessor_id": "p16",
+   "engineer_id": null,
+   "business_owner_id": null,
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-013",
+   "title": "Shared tracker for Clearing call-backs",
+   "description": "Same idea as AIF-011, sent in by a different team.",
+   "department": "Marketing and Communications",
+   "source": "Form",
+   "source_note": null,
+   "requester_id": "p13",
+   "stage": "Closed",
+   "status_detail": "Closed – merged into AIF-011 (duplicate)",
+   "status_since": "2026-10-29",
+   "submitted_on": "2026-10-26",
+   "personal_data": true,
+   "financial_data": false,
+   "dpia_status": "Not needed",
+   "is_restricted": false,
+   "assessor_id": "p17",
+   "engineer_id": null,
+   "business_owner_id": null,
+   "business_owner_tested": false,
+   "duplicate_of": "AIF-011"
+  },
+  {
+   "ref": "AIF-014",
+   "title": "Inter-library loans tracked in a spreadsheet",
+   "description": "Inter-library loan requests are tracked in a shared spreadsheet, and status emails are sent by hand.",
+   "department": "Library",
+   "source": "Hackathon",
+   "source_note": "Hackathon (Library, 12 Nov)",
+   "requester_id": "p14",
+   "stage": "Review",
+   "status_detail": "In triage",
+   "status_since": "2026-11-12",
+   "submitted_on": "2026-11-12",
+   "personal_data": true,
+   "financial_data": false,
+   "dpia_status": "Required",
+   "is_restricted": false,
+   "assessor_id": "p16",
+   "engineer_id": null,
+   "business_owner_id": null,
+   "business_owner_tested": false,
+   "duplicate_of": null
+  },
+  {
+   "ref": "AIF-015",
+   "title": "Checking reading lists against library stock",
+   "description": "Each term, staff compare module reading lists with library stock by hand to see which books to order.",
+   "department": "Library",
+   "source": "Hackathon",
+   "source_note": "Hackathon (Library, 12 Nov)",
+   "requester_id": "p15",
+   "stage": "Review",
+   "status_detail": "New – received",
+   "status_since": "2026-11-16",
+   "submitted_on": "2026-11-16",
+   "personal_data": false,
+   "financial_data": false,
+   "dpia_status": "Not needed",
+   "is_restricted": false,
+   "assessor_id": null,
+   "engineer_id": null,
+   "business_owner_id": null,
+   "business_owner_tested": false,
+   "duplicate_of": null
+  }
+ ],
+ "decisions": [
+  {
+   "id": 1,
+   "ref": "AIF-001",
+   "outcome": "accepted",
+   "reason_code": "SUFFICIENT_BENEFITS",
+   "reason_text": "Accepted: clear monthly time saving for Finance.",
+   "revisit_on": null,
+   "decided_by": "p17",
+   "decided_at": "2026-03-20 10:00+00"
+  },
+  {
+   "id": 2,
+   "ref": "AIF-002",
+   "outcome": "accepted",
+   "reason_code": "STRATEGIC_ALIGNMENT",
+   "reason_text": "Accepted: better applicant experience supports student recruitment.",
+   "revisit_on": null,
+   "decided_by": "p17",
+   "decided_at": "2026-06-26 10:00+00"
+  },
+  {
+   "id": 3,
+   "ref": "AIF-003",
+   "outcome": "accepted",
+   "reason_code": "SUFFICIENT_BENEFITS",
+   "reason_text": "Accepted: cancelling unused licences saves money every year.",
+   "revisit_on": null,
+   "decided_by": "p17",
+   "decided_at": "2026-07-31 10:00+00"
+  },
+  {
+   "id": 4,
+   "ref": "AIF-004",
+   "outcome": "accepted",
+   "reason_code": "ACCEPTABLE_RISK",
+   "reason_text": "Accepted: shared renewal list with reminders reduces the risk of missed renewals.",
+   "revisit_on": null,
+   "decided_by": "p16",
+   "decided_at": "2026-09-04 10:00+00"
+  },
+  {
+   "id": 5,
+   "ref": "AIF-005",
+   "outcome": "deferred",
+   "reason_code": "OUTSTANDING_DEPENDENCY",
+   "reason_text": "We'll look at this again in September 2027, once the new timetabling system is live, so we don't build the same thing twice.",
+   "revisit_on": "2027-09-01",
+   "decided_by": "p16",
+   "decided_at": "2026-09-18 10:00+00"
+  },
+  {
+   "id": 6,
+   "ref": "AIF-006",
+   "outcome": "accepted",
+   "reason_code": "SUFFICIENT_BENEFITS",
+   "reason_text": "We'll send automatic status emails instead of building an AI chatbot. It fixes the same problem for a fraction of the cost.",
+   "revisit_on": null,
+   "decided_by": "p16",
+   "decided_at": "2026-09-25 10:00+00"
+  },
+  {
+   "id": 7,
+   "ref": "AIF-007",
+   "outcome": "accepted",
+   "reason_code": "SUFFICIENT_BENEFITS",
+   "reason_text": "Accepted, subject to a data protection impact assessment before anything is built.",
+   "revisit_on": null,
+   "decided_by": "p17",
+   "decided_at": "2026-11-04 10:00+00"
+  },
+  {
+   "id": 8,
+   "ref": "AIF-008",
+   "outcome": "declined",
+   "reason_code": "UNACCEPTABLE_RISK",
+   "reason_text": "We can't send University content to public AI tools, and the benefit was small compared with the risk to the brand. This idea won't go ahead.",
+   "revisit_on": null,
+   "decided_by": "p16",
+   "decided_at": "2026-10-16 10:00+00"
+  },
+  {
+   "id": 9,
+   "ref": "AIF-009",
+   "outcome": "redirected",
+   "reason_code": "FOR_OUTSIDE_TEAM",
+   "reason_text": "The Finance Systems team already has a secure supplier portal that does this. We've passed your request to them, and they'll contact you.",
+   "revisit_on": null,
+   "decided_by": "p16",
+   "decided_at": "2026-10-19 10:00+00"
+  },
+  {
+   "id": 10,
+   "ref": "AIF-010",
+   "outcome": "no_build_required",
+   "reason_code": "EXISTING_FUNCTIONALITY_AVAILABLE",
+   "reason_text": "Good news: you can do this today with recurring tasks in Microsoft Planner. We've sent you a short guide, so no build is needed.",
+   "revisit_on": null,
+   "decided_by": "p16",
+   "decided_at": "2026-10-26 10:00+00"
+  },
+  {
+   "id": 11,
+   "ref": "AIF-012",
+   "outcome": "needs_information",
+   "reason_code": "UNCLEAR_SCOPE",
+   "reason_text": "Thanks for your idea. Could you tell us which exam task takes the time, how often it happens and how many people do it?",
+   "revisit_on": null,
+   "decided_by": "p16",
+   "decided_at": "2026-10-28 10:00+00"
+  },
+  {
+   "id": 12,
+   "ref": "AIF-013",
+   "outcome": "duplicate",
+   "reason_code": "EXISTING_REQUEST",
+   "reason_text": "Someone in Admissions raised the same idea, so we've joined yours to AIF-011. You'll get the same updates.",
+   "revisit_on": null,
+   "decided_by": "p17",
+   "decided_at": "2026-10-29 10:00+00"
+  }
+ ],
+ "benefits": [
+  {
+   "id": 1,
+   "ref": "AIF-001",
+   "category": "Efficiency",
+   "description": "Monthly budget report no longer built by hand",
+   "est_hours_per_year": 96,
+   "actual_hours_per_year": 78,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "Estimate: (4 h − 0 h) × 12 times a year × 2 people = 96 h. Actual: (4 h − 0.75 h) × 12 × 2 = 78 h, timed on the November report.",
+   "actual_checked_on": "2026-11-02"
+  },
+  {
+   "id": 2,
+   "ref": "AIF-002",
+   "category": "Efficiency",
+   "description": "Fewer offer-status emails to answer by hand",
+   "est_hours_per_year": 120,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "(5 min − 0 min) × 1,440 queries a year (30 a week × 48 weeks) × 1 person = 120 h",
+   "actual_checked_on": null
+  },
+  {
+   "id": 3,
+   "ref": "AIF-002",
+   "category": "Strategic",
+   "description": "Better applicant experience supports student recruitment",
+   "est_hours_per_year": null,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": "High",
+   "method": "Recorded in words; rated by the Digital Project Manager at triage",
+   "actual_checked_on": null
+  },
+  {
+   "id": 4,
+   "ref": "AIF-003",
+   "category": "Efficiency",
+   "description": "Less manual checking of licence use",
+   "est_hours_per_year": 24,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "(2 h − 0 h) × 12 times a year × 1 person = 24 h",
+   "actual_checked_on": null
+  },
+  {
+   "id": 5,
+   "ref": "AIF-003",
+   "category": "Financial",
+   "description": "Unused software licences cancelled",
+   "est_hours_per_year": null,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": 12000,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "40 unused licences × £300 a year = £12,000, from the renewal list",
+   "actual_checked_on": null
+  },
+  {
+   "id": 6,
+   "ref": "AIF-004",
+   "category": "Efficiency",
+   "description": "Renewal dates tracked automatically",
+   "est_hours_per_year": 90,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "(7.5 h − 0 h) × 12 times a year × 1 person = 90 h",
+   "actual_checked_on": null
+  },
+  {
+   "id": 7,
+   "ref": "AIF-004",
+   "category": "Financial",
+   "description": "Missed automatic renewals avoided",
+   "est_hours_per_year": null,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": 3500,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "One missed renewal a year avoided; typical cost £3,500",
+   "actual_checked_on": null
+  },
+  {
+   "id": 8,
+   "ref": "AIF-004",
+   "category": "Risk reduction",
+   "description": "Renewals no longer depend on one person's spreadsheet",
+   "est_hours_per_year": null,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": "High",
+   "method": "Recorded in words; rated by the Digital Project Manager at triage",
+   "actual_checked_on": null
+  },
+  {
+   "id": 9,
+   "ref": "AIF-005",
+   "category": "Efficiency",
+   "description": "Invigilator rooms booked automatically",
+   "est_hours_per_year": 80,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "(4 h − 0 h) × 4 exam periods a year × 5 people = 80 h. Not counted while deferred.",
+   "actual_checked_on": null
+  },
+  {
+   "id": 10,
+   "ref": "AIF-006",
+   "category": "Efficiency",
+   "description": "Automatic status emails replace manual replies",
+   "est_hours_per_year": 170,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "(5 min − 0 min) × 2,040 emails a year (40 a week × 51 weeks) × 1 person = 170 h",
+   "actual_checked_on": null
+  },
+  {
+   "id": 11,
+   "ref": "AIF-007",
+   "category": "Efficiency",
+   "description": "Leaver details entered once, not re-typed by each team",
+   "est_hours_per_year": 250,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "(1 h − 0 h) × 250 leavers a year × 1 person = 250 h",
+   "actual_checked_on": null
+  },
+  {
+   "id": 12,
+   "ref": "AIF-007",
+   "category": "Risk reduction",
+   "description": "Accounts and building access closed on time",
+   "est_hours_per_year": null,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": "High",
+   "method": "Recorded in words; rated by the Digital Project Manager at triage",
+   "actual_checked_on": null
+  },
+  {
+   "id": 13,
+   "ref": "AIF-008",
+   "category": "Strategic",
+   "description": "Stronger online profile (requester's view)",
+   "est_hours_per_year": null,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "Recorded in words. Idea declined, so not counted.",
+   "actual_checked_on": null
+  },
+  {
+   "id": 14,
+   "ref": "AIF-009",
+   "category": "Risk reduction",
+   "description": "Lower risk of payment fraud",
+   "est_hours_per_year": null,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "Recorded in words. Redirected to Finance Systems, so not counted here.",
+   "actual_checked_on": null
+  },
+  {
+   "id": 15,
+   "ref": "AIF-010",
+   "category": "Risk reduction",
+   "description": "Fewer missed probation reviews",
+   "est_hours_per_year": null,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": "Low",
+   "method": "Recorded in words. Solved with an existing feature, so nothing built and not counted.",
+   "actual_checked_on": null
+  },
+  {
+   "id": 16,
+   "ref": "AIF-011",
+   "category": "Efficiency",
+   "description": "Less time searching several spreadsheets",
+   "est_hours_per_year": 60,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "(10 min − 0 min) × 360 call-backs a year × 1 person = 60 h. Includes the merged duplicate AIF-013.",
+   "actual_checked_on": null
+  },
+  {
+   "id": 17,
+   "ref": "AIF-011",
+   "category": "Data",
+   "description": "One shared view of every Clearing call-back",
+   "est_hours_per_year": null,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": "Medium",
+   "method": "Recorded in words; rated by the Digital Project Manager at triage",
+   "actual_checked_on": null
+  },
+  {
+   "id": 18,
+   "ref": "AIF-014",
+   "category": "Efficiency",
+   "description": "Automatic status emails for inter-library loans",
+   "est_hours_per_year": 90,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "(15 min − 0 min) × 360 requests a year × 1 person = 90 h",
+   "actual_checked_on": null
+  },
+  {
+   "id": 19,
+   "ref": "AIF-015",
+   "category": "Efficiency",
+   "description": "Reading lists checked against stock automatically",
+   "est_hours_per_year": 40,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": null,
+   "method": "(10 h − 0 h) × 2 terms a year × 2 people = 40 h",
+   "actual_checked_on": null
+  },
+  {
+   "id": 20,
+   "ref": "AIF-015",
+   "category": "Service",
+   "description": "Students find set books on the shelf at the start of term",
+   "est_hours_per_year": null,
+   "actual_hours_per_year": null,
+   "est_gbp_per_year": null,
+   "actual_gbp_per_year": null,
+   "rating": "Medium",
+   "method": "Recorded in words; rated by the Digital Project Manager at triage",
+   "actual_checked_on": null
+  }
+ ]
+}
