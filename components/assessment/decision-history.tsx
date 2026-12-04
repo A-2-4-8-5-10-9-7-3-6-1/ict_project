@@ -1,53 +1,37 @@
-// Section 6: every decision recorded for this request, newest first.
+// History: every decision recorded for this request, newest first.
 // Read-only: the database does not allow decisions to be edited or deleted.
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OUTCOME_LABELS, formatDate } from "@/lib/assessment";
+import { greyTextClass, sectionClass, sectionTitleClass } from "./styles";
 import type { Decision } from "./assessment-screen";
 
 export function DecisionHistory({ decisions }: { decisions: Decision[] }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Decision history</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {decisions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No decisions yet.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-left">
-                  <th className="py-2 pr-4">Outcome</th>
-                  <th className="py-2 pr-4">Reason code</th>
-                  <th className="py-2 pr-4">Reason</th>
-                  <th className="py-2 pr-4">Decided by</th>
-                  <th className="py-2">When</th>
-                </tr>
-              </thead>
-              <tbody>
-                {decisions.map((d) => (
-                  <tr key={d.id} className="border-b align-top">
-                    <td className="py-2 pr-4">
-                      {OUTCOME_LABELS[d.outcome] ?? d.outcome}
-                      {d.revisit_on && (
-                        <span className="block text-muted-foreground">
-                          Revisit {formatDate(d.revisit_on)}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-2 pr-4">{d.reason_code}</td>
-                    <td className="py-2 pr-4 whitespace-pre-wrap">{d.reason_text}</td>
-                    <td className="py-2 pr-4">{d.decider?.full_name ?? "–"}</td>
-                    <td className="py-2">{formatDate(d.decided_at, true)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+    <section aria-labelledby="history" className={sectionClass}>
+      <h2 id="history" className={sectionTitleClass}>
+        History
+      </h2>
+      {decisions.length === 0 ? (
+        <p className={greyTextClass}>No decisions yet.</p>
+      ) : (
+        <ol className="flex flex-col gap-3 text-[#141414]">
+          {/* One entry per decision: when, outcome, who, reason code, then the reason */}
+          {decisions.map((d) => (
+            <li key={d.id}>
+              <p>
+                <span className="text-[#5E5E5E]">{formatDate(d.decided_at, true)}</span>{" "}
+                <span className="font-semibold">{OUTCOME_LABELS[d.outcome] ?? d.outcome}</span>{" "}
+                by {d.decider?.full_name ?? "–"}{" "}
+                <span className="text-xs text-[#5E5E5E]">({d.reason_code})</span>
+              </p>
+              <p className="whitespace-pre-wrap text-sm">{d.reason_text}</p>
+              {d.revisit_on && (
+                <p className={greyTextClass}>Revisit on {formatDate(d.revisit_on)}</p>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }

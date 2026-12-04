@@ -1,14 +1,20 @@
 "use client";
 
-// Section 4: the agreed scope of the work (opportunities.scope).
+// Scope: the agreed scope of the work (opportunities.scope).
 // The engineer needs this before starting (see the ready-to-build checklist).
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { friendlyError, textareaClass } from "@/lib/assessment";
+import { friendlyError } from "@/lib/assessment";
+import {
+  errorTextClass,
+  greyTextClass,
+  saveButtonClass,
+  sectionClass,
+  sectionTitleClass,
+  successTextClass,
+  textareaClass,
+} from "./styles";
 
 export function ScopeEditor({
   requestRef,
@@ -52,29 +58,27 @@ export function ScopeEditor({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Scope</CardTitle>
-        <CardDescription>What will be built, in plain words.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <Label htmlFor="scope" className="sr-only">
+    <section aria-labelledby="scope-title" className={sectionClass}>
+      <div>
+        <h2 id="scope-title" className={sectionTitleClass}>
           Scope
-        </Label>
-        <textarea
-          id="scope"
-          className={textareaClass}
-          value={scope}
-          onChange={(e) => setScope(e.target.value)}
-        />
-        {error && <p className="text-sm text-red-500">{error}</p>}
-        {message && <p className="text-sm text-green-600">{message}</p>}
-        <div>
-          <Button type="button" onClick={handleSave} disabled={isSaving}>
-            {isSaving ? "Saving..." : "Save scope"}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+        </h2>
+        <p className={greyTextClass}>What will be built, in plain words.</p>
+      </div>
+      <textarea
+        id="scope"
+        aria-labelledby="scope-title"
+        className={textareaClass}
+        value={scope}
+        onChange={(e) => setScope(e.target.value)}
+      />
+      {error && <p className={errorTextClass}>{error}</p>}
+      {message && <p className={successTextClass}>{message}</p>}
+      <div>
+        <button type="button" className={saveButtonClass} onClick={handleSave} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save scope"}
+        </button>
+      </div>
+    </section>
   );
 }

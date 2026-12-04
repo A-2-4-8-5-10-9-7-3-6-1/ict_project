@@ -1,6 +1,6 @@
 "use client";
 
-// Section 3: data checks. Does the request use personal or financial data,
+// Data checks. Does the request use personal or financial data,
 // and what is the status of the data protection impact assessment (DPIA)?
 // These are NOT part of the score; they are a separate check.
 //
@@ -8,10 +8,16 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { DPIA_OPTIONS, applyDpiaRule, friendlyError, selectClass } from "@/lib/assessment";
+import { DPIA_OPTIONS, applyDpiaRule, friendlyError } from "@/lib/assessment";
+import {
+  errorTextClass,
+  saveButtonClass,
+  sectionClass,
+  sectionTitleClass,
+  selectClass,
+  successTextClass,
+  warningBoxClass,
+} from "./styles";
 import type { Opportunity } from "./assessment-screen";
 
 // The dropdowns work with text, the database with true / false / null.
@@ -96,74 +102,79 @@ export function DataChecks({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Data checks</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {warnings.length > 0 && (
-          <div role="alert" className="rounded-md border border-amber-500 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-            <p className="font-semibold">Extra data checks are needed</p>
-            <ul className="list-disc pl-5">
-              {warnings.map((warning) => (
-                <li key={warning}>{warning}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+    <section aria-labelledby="data-checks" className={sectionClass}>
+      <h2 id="data-checks" className={sectionTitleClass}>
+        Data checks
+      </h2>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="grid gap-2">
-            <Label htmlFor="personal-data">Personal data</Label>
-            <select
-              id="personal-data"
-              className={selectClass}
-              value={toText(personalData)}
-              onChange={(e) => handlePersonalDataChange(e.target.value)}
-            >
-              <option value="">Not answered yet</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="financial-data">Financial data</Label>
-            <select
-              id="financial-data"
-              className={selectClass}
-              value={toText(financialData)}
-              onChange={(e) => setFinancialData(toBoolean(e.target.value))}
-            >
-              <option value="">Not answered yet</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="dpia-status">DPIA status</Label>
-            <select
-              id="dpia-status"
-              className={selectClass}
-              value={dpiaStatus}
-              onChange={(e) => setDpiaStatus(e.target.value)}
-            >
-              {DPIA_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </div>
+      {warnings.length > 0 && (
+        <div role="alert" className={warningBoxClass}>
+          <p className="font-semibold">Extra data checks are needed</p>
+          <ul className="list-disc pl-5">
+            {warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
         </div>
+      )}
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
-        {message && <p className="text-sm text-green-600">{message}</p>}
-        <div>
-          <Button type="button" onClick={handleSave} disabled={isSaving}>
-            {isSaving ? "Saving..." : "Save data checks"}
-          </Button>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="personal-data" className="text-sm font-semibold text-[#141414]">
+            Personal data
+          </label>
+          <select
+            id="personal-data"
+            className={selectClass}
+            value={toText(personalData)}
+            onChange={(e) => handlePersonalDataChange(e.target.value)}
+          >
+            <option value="">Not answered yet</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
         </div>
-      </CardContent>
-    </Card>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="financial-data" className="text-sm font-semibold text-[#141414]">
+            Financial data
+          </label>
+          <select
+            id="financial-data"
+            className={selectClass}
+            value={toText(financialData)}
+            onChange={(e) => setFinancialData(toBoolean(e.target.value))}
+          >
+            <option value="">Not answered yet</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="dpia-status" className="text-sm font-semibold text-[#141414]">
+            DPIA status
+          </label>
+          <select
+            id="dpia-status"
+            className={selectClass}
+            value={dpiaStatus}
+            onChange={(e) => setDpiaStatus(e.target.value)}
+          >
+            {DPIA_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {error && <p className={errorTextClass}>{error}</p>}
+      {message && <p className={successTextClass}>{message}</p>}
+      <div>
+        <button type="button" className={saveButtonClass} onClick={handleSave} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save data checks"}
+        </button>
+      </div>
+    </section>
   );
 }

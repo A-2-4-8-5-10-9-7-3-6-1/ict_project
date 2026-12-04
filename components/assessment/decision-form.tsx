@@ -1,10 +1,11 @@
 "use client";
 
-// Section 5: record a decision.
-//   1. Choose: Accept, Ask the requester for more information, Defer or Close.
+// Decision: record what happens to the request.
+//   1. Write the reason in plain words (required). The requester will see it.
+//      The "common reasons to close" tags add their words to the reason.
+//   2. Choose: Approve, Defer, Close or Pause and ask the requester.
 //      Close then asks which kind: declined, duplicate, redirected or no build required.
-//   2. Choose a reason code (only the codes for that outcome are shown).
-//   3. Write the reason in plain words. The requester will see it.
+//   3. Choose a reason code (only the codes for that outcome are shown).
 //   4. When deferring, choose the date to look at it again.
 // Saving adds a row to the decisions table. The database then moves the
 // request to the right stage by itself (trigger in supabase/07_scoring.sql),
@@ -12,26 +13,42 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { CLOSE_OUTCOMES, OUTCOME_LABELS, friendlyError } from "@/lib/assessment";
 import {
-  CLOSE_OUTCOMES,
-  OUTCOME_LABELS,
-  friendlyError,
+  chosenClass,
+  clickableTagClass,
+  dashedButtonClass,
+  errorTextClass,
+  greyTextClass,
+  inputClass,
+  outlineButtonClass,
+  primaryButtonClass,
+  saveButtonClass,
+  sectionClass,
+  sectionTitleClass,
   selectClass,
+  successTextClass,
   textareaClass,
-} from "@/lib/assessment";
+} from "./styles";
 import type { ReasonCode } from "./assessment-screen";
 
-// The four main buttons. "close" is not an outcome itself; it opens the
-// second choice (CLOSE_OUTCOMES).
+// The four main buttons, in the design's order and style.
+// "value" is the outcome saved in the database ("close" is not an outcome
+// itself; it opens the second choice, CLOSE_OUTCOMES).
 const MAIN_CHOICES = [
-  { value: "accepted", label: "Accept" },
-  { value: "needs_information", label: "Ask the requester for more information" },
-  { value: "deferred", label: "Defer" },
-  { value: "close", label: "Close" },
+  { value: "accepted", label: "Approve", style: primaryButtonClass },
+  { value: "deferred", label: "Defer", style: outlineButtonClass },
+  { value: "close", label: "Close", style: outlineButtonClass },
+  { value: "needs_information", label: "Pause and ask the requester", style: dashedButtonClass },
+];
+
+// Clicking one of these adds its words to the reason text
+const COMMON_CLOSE_REASONS = [
+  "Duplicate",
+  "Another team's work",
+  "Solved without building",
+  "Benefit too small",
+  "No owner to test it",
 ];
 
 export function DecisionForm({
@@ -70,6 +87,12 @@ export function DecisionForm({
   const chooseClose = (value: string) => {
     setCloseOutcome(value);
     setReasonCode("");
+  };
+
+  // Adds a common reason to the end of the reason text, as a sentence
+  const addReason = (words: string) => {
+    const current = reasonText.trim();
+    setReasonText(current === "" ? `${words}.` : `${current} ${words}.`);
   };
 
   const handleSave = async () => {
@@ -111,101 +134,120 @@ export function DecisionForm({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Record a decision</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {/* Step 1: the main choice */}
+    <section aria-labelledby="decision" className={sectionClass}>
+      <h2 id="decision" className={sectionTitleClass}>
+        Decision
+      </h2>
+
+      {/* 1. The reason (required) */}
+      <div className="flex flex-col gap-1">
+        <label htmlFor="reason-text" className="font-semibold text-[#141414]">
+          Reason for your decision (required)
+        </label>
+        <textarea
+          id="reason-text"
+          className={textareaClass}
+          required
+          placeholder="Explain the decision in plain words. The requester will see this."
+          value={reasonText}
+          onChange={(e) => setReasonText(e.target.value)}
+        />
+      </div>
+
+      {/* Common reasons: each click adds the words to the reason */}
+      <div className="flex flex-col gap-2">
+        <p className={greyTextClass}>Common reasons to close (adds to the reason):</p>
         <div className="flex flex-wrap gap-2">
-          {MAIN_CHOICES.map((c) => (
-            <Button
-              key={c.value}
-              type="button"
-              variant={choice === c.value ? "default" : "outline"}
-              aria-pressed={choice === c.value}
-              onClick={() => chooseMain(c.value)}
-            >
-              {c.label}
-            </Button>
+          {COMMON_CLOSE_REASONS.map((words) => (
+            <button key={words} type="button" className={clickableTagClass} onClick={() => addReason(words)}>
+              {words}
+            </button>
           ))}
         </div>
+      </div>
 
-        {/* Step 1b: only after "Close" - which kind of close? */}
-        {choice === "close" && (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">Why is it being closed?</p>
-            <div className="flex flex-wrap gap-2">
-              {CLOSE_OUTCOMES.map((value) => (
-                <Button
-                  key={value}
-                  type="button"
-                  size="sm"
-                  variant={closeOutcome === value ? "default" : "outline"}
-                  aria-pressed={closeOutcome === value}
-                  onClick={() => chooseClose(value)}
-                >
-                  {OUTCOME_LABELS[value]}
-                </Button>
-              ))}
-            </div>
-          </div>
-        )}
+      {/* 2. The main choice. The chosen button gets a ring around it. */}
+      <div className="flex flex-wrap gap-3">
+        {MAIN_CHOICES.map((c) => (
+          <button
+            key={c.value}
+            type="button"
+            className={`${c.style} ${choice === c.value ? chosenClass : ""}`}
+            aria-pressed={choice === c.value}
+            onClick={() => chooseMain(c.value)}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
 
-        {/* Steps 2-4: shown once an outcome is known */}
-        {outcome && (
-          <>
-            <div className="grid gap-2">
-              <Label htmlFor="reason-code">Reason code</Label>
-              <select
-                id="reason-code"
-                className={selectClass}
-                value={reasonCode}
-                onChange={(e) => setReasonCode(e.target.value)}
+      {/* 2b. Only after "Close" - which kind of close? */}
+      {choice === "close" && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold text-[#141414]">Why is it being closed?</p>
+          <div className="flex flex-wrap gap-2">
+            {CLOSE_OUTCOMES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={`${outlineButtonClass} ${closeOutcome === value ? chosenClass : ""}`}
+                aria-pressed={closeOutcome === value}
+                onClick={() => chooseClose(value)}
               >
-                <option value="">Choose a reason code</option>
-                {codesForOutcome.map((rc) => (
-                  <option key={rc.code} value={rc.code}>
-                    {rc.code}
-                  </option>
-                ))}
-              </select>
-            </div>
+                {OUTCOME_LABELS[value]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
-            <div className="grid gap-2">
-              <Label htmlFor="reason-text">Reason (the requester will see this)</Label>
-              <textarea
-                id="reason-text"
-                className={textareaClass}
+      {/* 3-4. Shown once an outcome is known */}
+      {outcome && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="reason-code" className="text-sm font-semibold text-[#141414]">
+              Reason code
+            </label>
+            <select
+              id="reason-code"
+              className={selectClass}
+              value={reasonCode}
+              onChange={(e) => setReasonCode(e.target.value)}
+            >
+              <option value="">Choose a reason code</option>
+              {codesForOutcome.map((rc) => (
+                <option key={rc.code} value={rc.code}>
+                  {rc.code}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {outcome === "deferred" && (
+            <div className="flex flex-col gap-1">
+              <label htmlFor="revisit-on" className="text-sm font-semibold text-[#141414]">
+                Revisit on
+              </label>
+              <input
+                id="revisit-on"
+                type="date"
                 required
-                value={reasonText}
-                onChange={(e) => setReasonText(e.target.value)}
+                className={inputClass}
+                value={revisitOn}
+                onChange={(e) => setRevisitOn(e.target.value)}
               />
             </div>
-
-            {outcome === "deferred" && (
-              <div className="grid gap-2 max-w-xs">
-                <Label htmlFor="revisit-on">Revisit on</Label>
-                <Input
-                  id="revisit-on"
-                  type="date"
-                  required
-                  value={revisitOn}
-                  onChange={(e) => setRevisitOn(e.target.value)}
-                />
-              </div>
-            )}
-          </>
-        )}
-
-        {error && <p className="text-sm text-red-500">{error}</p>}
-        {message && <p className="text-sm text-green-600">{message}</p>}
-        <div>
-          <Button type="button" onClick={handleSave} disabled={isSaving || !outcome}>
-            {isSaving ? "Saving..." : "Save decision"}
-          </Button>
+          )}
         </div>
-      </CardContent>
-    </Card>
+      )}
+
+      {error && <p className={errorTextClass}>{error}</p>}
+      {message && <p className={successTextClass}>{message}</p>}
+      <div>
+        <button type="button" className={saveButtonClass} onClick={handleSave} disabled={isSaving || !outcome}>
+          {isSaving ? "Saving..." : "Save decision"}
+        </button>
+      </div>
+    </section>
   );
 }

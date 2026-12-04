@@ -1,16 +1,12 @@
 "use client";
 
-// Section 2: score the five PID criteria from 1 to 5.
-// The weighted total updates live as the user clicks. "Save scores" adds a
-// new row to the assessments table (scores are never edited; re-scoring adds
-// a new row and latest_assessments shows the newest).
+// "Assessment: the 5 PID criteria". Each criterion is scored from 1 to 5.
+// The weighted total ("Overall") updates live as the user chooses scores.
+// "Save scores" adds a new row to the assessments table (scores are never
+// edited; re-scoring adds a new row and latest_assessments shows the newest).
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   CRITERIA,
   type Scores,
@@ -18,6 +14,16 @@ import {
   friendlyError,
   weightedTotal,
 } from "@/lib/assessment";
+import {
+  errorTextClass,
+  greyTextClass,
+  inputClass,
+  saveButtonClass,
+  scoreBoxClass,
+  sectionClass,
+  sectionTitleClass,
+  successTextClass,
+} from "./styles";
 import type { Assessment } from "./assessment-screen";
 
 // Starting values: nothing scored yet, all notes empty
@@ -29,6 +35,9 @@ const EMPTY_SCORES: Scores = {
   speed_to_value: null,
 };
 const EMPTY_NOTES: Record<string, string> = {};
+
+// The criteria with the biggest weight get "weighs most" under their name
+const HIGHEST_WEIGHT = Math.max(...CRITERIA.map((criterion) => criterion.weight));
 
 export function ScoringForm({
   requestRef,
@@ -81,92 +90,104 @@ export function ScoringForm({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Score the request</CardTitle>
-        <CardDescription>
-          Score each criterion from 1 to 5. 5 is always good.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-6">
+    <section aria-labelledby="assessment" className={sectionClass}>
+      <div>
+        <h2 id="assessment" className={sectionTitleClass}>
+          Assessment: the 5 PID criteria
+        </h2>
+        <p className={greyTextClass}>Score each from 1 to 5. 5 is always good.</p>
+      </div>
+
+      {/* One row per criterion: name | score box | note */}
+      <div className="flex flex-col gap-4">
         {CRITERIA.map((criterion) => (
-          <div key={criterion.column} className="flex flex-col gap-2">
+          <div
+            key={criterion.column}
+            className="grid items-start gap-2 sm:grid-cols-[13rem_4rem_1fr] sm:gap-4"
+          >
             <div>
-              <p className="font-medium">
-                {criterion.label}{" "}
-                <span className="text-sm text-muted-foreground">
-                  (weight {criterion.weight * 100}%)
-                </span>
-              </p>
-              <p className="text-sm text-muted-foreground">{criterion.hint}</p>
+              <label htmlFor={criterion.column} className="font-semibold text-[#141414]">
+                {criterion.label}
+              </label>
+              {criterion.weight === HIGHEST_WEIGHT && (
+                <p className={greyTextClass}>weighs most</p>
+              )}
+              <p className="text-xs text-[#5E5E5E]">{criterion.hint}</p>
             </div>
 
-            {/* Five buttons, 1 to 5. The chosen one is filled in. */}
-            <div className="flex gap-2" role="group" aria-label={criterion.label}>
+            {/* The small score box. "–" means not scored yet. */}
+            <select
+              id={criterion.column}
+              className={scoreBoxClass}
+              value={scores[criterion.column] ?? ""}
+              onChange={(e) =>
+                setScores({
+                  ...scores,
+                  [criterion.column]: e.target.value === "" ? null : Number(e.target.value),
+                })
+              }
+            >
+              <option value="">–</option>
               {[1, 2, 3, 4, 5].map((value) => (
-                <Button
-                  key={value}
-                  type="button"
-                  size="sm"
-                  variant={scores[criterion.column] === value ? "default" : "outline"}
-                  aria-pressed={scores[criterion.column] === value}
-                  onClick={() => setScores({ ...scores, [criterion.column]: value })}
-                >
+                <option key={value} value={value}>
                   {value}
-                </Button>
+                </option>
               ))}
-            </div>
+            </select>
 
-            <Label htmlFor={criterion.noteColumn} className="sr-only">
-              Note for {criterion.label}
-            </Label>
-            <Input
-              id={criterion.noteColumn}
+            <input
+              aria-label={`Note for ${criterion.label}`}
+              className={inputClass}
               placeholder="Note (optional)"
               value={notes[criterion.noteColumn] ?? ""}
               onChange={(e) => setNotes({ ...notes, [criterion.noteColumn]: e.target.value })}
             />
           </div>
         ))}
+      </div>
 
-        {/* Live total */}
-        <div className="rounded-md bg-accent p-4">
-          <p className="text-lg font-semibold">
-            Total: {total === null ? "score all five to see the total" : `${total.toFixed(2)} out of 5`}
-          </p>
-          <p className="text-sm">The score helps you decide. You make the decision.</p>
-        </div>
+      {/* Grey "Overall" box with the live total */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#F4F4F4] p-4">
+        <p className="font-semibold text-[#141414]" aria-live="polite">
+          Overall: {total === null ? "score all five to see it" : `${total.toFixed(2)} out of 5`}
+        </p>
+        <p className="text-sm text-[#141414]">
+          The score helps you decide and explain. You make the decision.
+        </p>
+      </div>
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
-        {message && <p className="text-sm text-green-600">{message}</p>}
-        <div>
-          <Button type="button" onClick={handleSave} disabled={isSaving}>
-            {isSaving ? "Saving..." : "Save scores"}
-          </Button>
-        </div>
+      {error && <p className={errorTextClass}>{error}</p>}
+      {message && <p className={successTextClass}>{message}</p>}
+      <div>
+        <button type="button" className={saveButtonClass} onClick={handleSave} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save scores"}
+        </button>
+      </div>
 
-        {/* The newest saved assessment, from the latest_assessments view */}
-        <div className="border-t pt-4">
-          <h3 className="font-semibold mb-2">Latest saved score</h3>
-          {latestAssessment === null ? (
-            <p className="text-sm text-muted-foreground">Not scored yet.</p>
-          ) : (
-            <div className="flex flex-col gap-1 text-sm">
-              <p className="text-base font-medium">
-                {Number(latestAssessment.total).toFixed(2)} out of 5, saved{" "}
-                {formatDate(latestAssessment.assessed_at, true)}
-              </p>
+      {/* The newest saved assessment, from the latest_assessments view */}
+      <div className="text-sm text-[#141414]">
+        <h3 className="font-semibold">Latest saved score</h3>
+        {latestAssessment === null ? (
+          <p className={greyTextClass}>Not scored yet.</p>
+        ) : (
+          <>
+            <p>
+              {Number(latestAssessment.total).toFixed(2)} out of 5, saved{" "}
+              {formatDate(latestAssessment.assessed_at, true)}
+            </p>
+            <ul className="mt-1 flex flex-col gap-0.5">
               {CRITERIA.map((criterion) => (
-                <p key={criterion.column}>
+                <li key={criterion.column}>
                   {criterion.label}: {latestAssessment[criterion.column]}
-                  {latestAssessment[criterion.noteColumn] &&
-                    ` – ${latestAssessment[criterion.noteColumn]}`}
-                </p>
+                  {latestAssessment[criterion.noteColumn] && (
+                    <span className="text-[#5E5E5E]"> – {latestAssessment[criterion.noteColumn]}</span>
+                  )}
+                </li>
               ))}
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+            </ul>
+          </>
+        )}
+      </div>
+    </section>
   );
 }

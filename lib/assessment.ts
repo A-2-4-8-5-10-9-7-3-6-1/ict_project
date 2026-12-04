@@ -69,7 +69,7 @@ export function weightedTotal(scores: Scores): number | null {
 
 // The outcomes the decisions table accepts, with the words the user sees.
 export const OUTCOME_LABELS: Record<string, string> = {
-  accepted: "Accepted",
+  accepted: "Approved", // the button says "Approve"
   needs_information: "More information needed",
   deferred: "Deferred",
   declined: "Declined",
@@ -131,12 +131,3 @@ export function formatDate(value: string | null, withTime = false) {
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
   });
 }
-
-// ---------- Styling ----------
-
-// The same look as components/ui/input.tsx, for the native <select> and
-// <textarea> elements (the project has no select or textarea component).
-export const selectClass =
-  "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
-export const textareaClass =
-  "flex min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";

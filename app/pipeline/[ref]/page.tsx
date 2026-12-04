@@ -25,7 +25,7 @@ export default function AssessmentPage({
 }) {
   return (
     <main className="min-h-screen bg-white px-6 py-8 text-[#141414]">
-      <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <header className="flex flex-col gap-2">
           <p className="text-sm font-medium text-[#B62E5F]">AI Foundry</p>
           <Link href="/pipeline" className="text-sm text-[#3A2658] underline underline-offset-4">

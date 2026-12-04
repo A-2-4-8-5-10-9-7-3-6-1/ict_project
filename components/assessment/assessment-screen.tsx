@@ -12,8 +12,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { Badge } from "@/components/ui/badge";
-import { RequestDetails } from "./request-details";
+import { errorTextClass, greyTextClass } from "./styles";
+import { EstimatedBenefits, RequestSummary } from "./request-details";
 import { ScoringForm } from "./scoring-form";
 import { DataChecks } from "./data-checks";
 import { ScopeEditor } from "./scope-editor";
@@ -38,7 +38,11 @@ export type Opportunity = {
   people_involved: string | null;
   time_each_time: string | null;
   tools_used: string | null;
-  requester: { full_name: string } | null; // joined from people
+  jira_key: string | null;
+  // Names joined from the people table (null when nobody is named yet)
+  requester: { full_name: string } | null;
+  business_owner: { full_name: string } | null;
+  engineer: { full_name: string } | null;
 };
 
 export type Benefit = {
@@ -108,11 +112,12 @@ export function AssessmentScreen({ requestRef }: { requestRef: string }) {
       // The request itself. "requester:people!requester_id(full_name)" joins
       // the people table through the requester_id column and names it
       // "requester". The column has to be named because opportunities has
-      // several links to people (requester, business owner, engineer...).
+      // several links to people; the business owner and engineer are
+      // joined the same way.
       supabase
         .from("opportunities")
         .select(
-          "ref, title, description, department, stage, status_detail, personal_data, financial_data, dpia_status, scope, how_often, people_involved, time_each_time, tools_used, requester:people!requester_id(full_name)",
+          "ref, title, description, department, stage, status_detail, personal_data, financial_data, dpia_status, scope, how_often, people_involved, time_each_time, tools_used, jira_key, requester:people!requester_id(full_name), business_owner:people!business_owner_id(full_name), engineer:people!engineer_id(full_name)",
         )
         .eq("ref", requestRef)
         .maybeSingle(), // maybeSingle: no error if nothing is found
@@ -169,13 +174,16 @@ export function AssessmentScreen({ requestRef }: { requestRef: string }) {
     reload();
   }, [reload]);
 
-  if (isLoading) return <p>Loading request {requestRef}…</p>;
+  // This loading line is the only part the server renders (everything else
+  // appears after the data loads in the browser). Its class is written out
+  // in full so the server and the browser always produce the same HTML.
+  if (isLoading) return <p className="text-sm text-[#5E5E5E]">Loading request {requestRef}…</p>;
 
   if (loadError || !data) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-red-500">{loadError}</p>
-        <Link href="/pipeline" className="text-sm underline underline-offset-4">
+        <p className={errorTextClass}>{loadError}</p>
+        <Link href="/pipeline" className="text-sm text-[#3A2658] underline underline-offset-4">
           Back to the pipeline
         </Link>
       </div>
@@ -184,34 +192,35 @@ export function AssessmentScreen({ requestRef }: { requestRef: string }) {
 
   const { opportunity } = data;
 
+  // The sections follow the designer's frame. The extra parts (data checks,
+  // scope, "Ready for the engineer?") sit just before and after the decision,
+  // because they are what the DPM checks when deciding.
   return (
-    <div className="flex flex-col gap-8 w-full">
-      {/* ---------- Header ---------- */}
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">Assessment and decision</p>
-        <h1 className="text-2xl font-bold">
-          {opportunity.ref} – {opportunity.title}
-        </h1>
-        <div className="flex items-center gap-2 text-sm">
-          <Badge>{opportunity.stage}</Badge>
-          {opportunity.status_detail && (
-            <span className="text-muted-foreground">{opportunity.status_detail}</span>
-          )}
-        </div>
+    <div className="flex w-full flex-col gap-6">
+      {/* ---------- Header: "REVIEW · REF AIF-014", then the title ---------- */}
+      <div className="flex flex-col gap-1">
+        <p className="text-sm font-medium uppercase tracking-wide text-[#5E5E5E]">
+          {opportunity.stage} · Ref {opportunity.ref}
+        </p>
+        <h1 className="text-3xl font-bold text-[#141414]">{opportunity.title}</h1>
+        {opportunity.status_detail && (
+          <p className={greyTextClass}>{opportunity.status_detail}</p>
+        )}
       </div>
 
       {/* Each section is its own component in this folder */}
-      <RequestDetails opportunity={opportunity} benefits={data.benefits} />
+      <RequestSummary opportunity={opportunity} benefits={data.benefits} />
       <ScoringForm
         requestRef={requestRef}
         latestAssessment={data.latestAssessment}
         onSaved={reload}
       />
+      <EstimatedBenefits benefits={data.benefits} />
       <DataChecks opportunity={opportunity} onSaved={reload} />
       <ScopeEditor requestRef={requestRef} savedScope={opportunity.scope} onSaved={reload} />
       <DecisionForm requestRef={requestRef} reasonCodes={data.reasonCodes} onSaved={reload} />
-      <DecisionHistory decisions={data.decisions} />
       <ReadyChecklist ready={data.ready} />
+      <DecisionHistory decisions={data.decisions} />
     </div>
   );
 }
