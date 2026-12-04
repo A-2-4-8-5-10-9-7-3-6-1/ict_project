@@ -175,8 +175,8 @@ export function AssessmentScreen({ requestRef }: { requestRef: string }) {
     return (
       <div className="flex flex-col gap-4">
         <p className="text-sm text-red-500">{loadError}</p>
-        <Link href="/protected" className="text-sm underline underline-offset-4">
-          Back
+        <Link href="/pipeline" className="text-sm underline underline-offset-4">
+          Back to the pipeline
         </Link>
       </div>
     );
