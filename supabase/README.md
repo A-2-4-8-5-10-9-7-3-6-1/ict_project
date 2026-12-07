@@ -14,6 +14,9 @@ Run the files in order in the Supabase **SQL Editor** (project region: EU).
 | 4 | Dashboard | Create the 5 test users in **Authentication → Users → Add user** (tick *Auto Confirm User*) |
 | 5 | `04_test_accounts.sql` | Links each test user to a person and a role |
 | 6 | `05_checks.sql` | Checks what each role can see |
+| 7 | `06_benefits_model.sql` | Benefits model: benefit fields, one benefit per category, stuck rule (Paused for more than 14 days) |
+| 8 | `07_scoring.sql` | Triage scoring: the five PID scores, scope, decision → stage, ready-to-build check |
+| 9 | `08_dashboard.sql` | Dashboard summaries: benefits by business area, waiting and stuck totals, list of waiting requests |
 
 ## Data model
 
@@ -27,6 +30,7 @@ erDiagram
     STAGES ||--o{ OPPORTUNITIES : "current stage"
     BENEFIT_CATEGORIES ||--o{ BENEFITS : "category"
     REASON_CODES ||--o{ DECISIONS : "reason"
+    OPPORTUNITIES ||--o{ ASSESSMENTS : "scored in"
 
     OPPORTUNITIES {
         text ref PK "AIF-001, one reference from start to finish"
@@ -57,6 +61,18 @@ erDiagram
         numeric est_gbp_per_year
         numeric actual_gbp_per_year
     }
+    ASSESSMENTS {
+        bigint id PK
+        text ref FK
+        smallint strategic_alignment "1-5, 5 = good"
+        smallint benefit_potential
+        smallint complexity "5 = simple, low risk"
+        smallint resource_requirements "5 = needs little time"
+        smallint speed_to_value
+        numeric total "weighted, out of 5"
+        uuid assessed_by FK
+        timestamptz assessed_at
+    }
     PEOPLE {
         uuid id PK
         text full_name
@@ -82,13 +98,50 @@ The six agreed stages: **Review, In progress, Live, Paused, Deferred, Closed**. 
 | 8 Delivery, 9 Testing, 10 Go-live check | In progress |
 | Live, 11 Post-implementation review | Live |
 
+## Triage scoring
+
+Each request is scored 1–5 on the five PID criteria (5 is always good). The total is out of 5:
+
+| Criterion | Weight |
+|---|---|
+| Benefit potential | 30% |
+| Speed to value | 30% |
+| Strategic alignment | 20% |
+| Complexity (including risk) | 10% |
+| Resource requirements | 10% |
+
+The score only helps the Digital Project Manager decide. Personal or financial data is not part of the score; it is a separate check. Scores cannot be edited; re-scoring adds a new row (`latest_assessments` shows the newest).
+
+Recording a decision moves the request automatically:
+
+| Decision | Stage |
+|---|---|
+| Accepted | In progress (Paused while a required data protection check is not done) |
+| Needs more information | Paused |
+| Deferred | Deferred (revisit date required) |
+| Declined, duplicate, redirected, no build required | Closed |
+
+`ready_to_build` shows what each request still needs before the engineer starts: accepted decision, scope, estimated benefit with how it was worked out, named business owner and tester, and data checks.
+
+## Dashboard
+
+| What | Where it comes from | Who can use it |
+|---|---|---|
+| Ideas per stage | `stage_summary()` | DPM, engineers, governance |
+| Benefits by category (estimated vs actual) | `benefits_summary()`, `words_benefits_summary()` | DPM, engineers, governance |
+| Benefits by business area (estimated vs actual) | `area_summary()` | DPM, engineers, governance |
+| Waiting and stuck: count and longest wait | `waiting_summary()`, `stuck_count()` | DPM, engineers, governance |
+| Waiting requests, one by one, with days waiting | `waiting_items` view | DPM and engineers (governance sees none) |
+
+Totals count open ideas only (Review, In progress, Live, Paused). Stuck = Paused for more than 14 days. The totals match the Summary sheet of the Task-9 test data spreadsheet.
+
 ## Access rules
 
 | Role | Requests | Decisions and benefits | Summaries |
 |---|---|---|---|
 | Requester | Own only; can submit; can reply when Paused | For own requests | No |
-| Digital Project Manager | All; manages them | All; records decisions | Yes |
-| AI Foundry Engineer | All except restricted ones not assigned to them; edits assigned ones | For requests they can see | Yes |
+| Digital Project Manager | All; manages them | All; records decisions and scores | Yes |
+| AI Foundry Engineer | All except restricted ones not assigned to them; edits assigned ones | For requests they can see (can read scores) | Yes |
 | Governance | None | None | Yes (totals only) |
 
 Rules built into the data:
