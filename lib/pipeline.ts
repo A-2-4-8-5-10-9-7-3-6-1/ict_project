@@ -1,5 +1,9 @@
-// Shared pipeline definitions: change stage names or the reminder period here only.
+// Shared pipeline definitions for the board (app/pipeline/page.tsx).
+// Plain data and plain functions only: no Supabase and no Tailwind classes,
+// so it is easy to read and test.
 
+// The six agreed stage names, exactly as in the database's stages table.
+// The same list as lib/stages.ts on the governance branch (laf-38).
 export const STAGES = [
   "Review",
   "In progress",
@@ -11,76 +15,130 @@ export const STAGES = [
 
 export type Stage = (typeof STAGES)[number];
 
-/** A request gets the "No update" flag after this many days without a change. */
+/**
+ * The reminder rule: a request gets the "waiting" flag when it has been in the
+ * same stage for MORE than this many days. The database uses the same rule
+ * for "stuck" requests (supabase/08_dashboard.sql: current_date - status_since > 14).
+ */
 export const REMIND_DAYS = 14;
 
-/** Stages where the "No update" reminder does not apply. */
-const FINISHED: Stage[] = ["Live", "Closed"];
+/** Stages where the reminder does not apply: finished, or parked on purpose with a revisit date. */
+const NO_REMINDER: Stage[] = ["Live", "Closed", "Deferred"];
 
+/** One card on the board, built from a row of the opportunities table. */
 export type PipelineRequest = {
-  id: string;
-  ref: string; // e.g. AIF-0001
+  ref: string; // e.g. AIF-014
   title: string;
-  business_area: string;
-  owner: string | null;
+  department: string;
+  owner: string | null; // the person who has the next step
   stage: Stage;
-  stage_changed_at: string; // ISO date
-  updated_at: string; // ISO date
-  personal_data: boolean;
-  possible_duplicate: boolean;
-  fast_track: boolean;
-  escalated: boolean;
+  status_since: string; // date the request entered its current stage
+  status_detail: string | null;
+  personal_data: boolean | null; // null = "Not sure"
+  financial_data: boolean | null;
+  dpia_status: string;
+  is_restricted: boolean;
+  duplicate_of: string | null;
   jira_key: string | null;
-  close_reason: string | null;
+  close_reason: string | null; // from the latest decision, for Closed requests
 };
 
-export type FlagKind = "alert" | "data" | "duplicate" | "fast" | "escalated" | "info";
+export type FlagKind = "alert" | "data" | "duplicate" | "restricted" | "info";
 export type Flag = { label: string; kind: FlagKind };
 
 const DAY = 24 * 60 * 60 * 1000;
 
-export function daysSince(iso: string, now: number): number {
-  return Math.max(0, Math.floor((now - new Date(iso).getTime()) / DAY));
+/** Whole days between a date and now (never negative). */
+export function daysSince(isoDate: string, now: number): number {
+  return Math.max(0, Math.floor((now - new Date(isoDate).getTime()) / DAY));
 }
 
 export function isOverdue(r: PipelineRequest, now: number): boolean {
-  return !FINISHED.includes(r.stage) && daysSince(r.updated_at, now) >= REMIND_DAYS;
+  return !NO_REMINDER.includes(r.stage) && daysSince(r.status_since, now) > REMIND_DAYS;
 }
 
+/** Personal or financial data was ticked (or "Not sure"): needs the extra checks. */
+export function needsDataCheck(r: PipelineRequest): boolean {
+  return r.personal_data !== false || r.financial_data === true;
+}
+
+/** Every flag is written in words, so nothing relies on colour alone (WCAG 1.4.1). */
 export function flagsFor(r: PipelineRequest, now: number): Flag[] {
   const flags: Flag[] = [];
-  if (isOverdue(r, now)) flags.push({ label: `No update ${REMIND_DAYS}+ days`, kind: "alert" });
-  if (r.personal_data) flags.push({ label: "Personal data", kind: "data" });
-  if (r.possible_duplicate) flags.push({ label: "Possible duplicate", kind: "duplicate" });
-  if (r.fast_track) flags.push({ label: "Fast track", kind: "fast" });
-  if (r.escalated) flags.push({ label: "Escalated to Director", kind: "escalated" });
+  if (isOverdue(r, now)) flags.push({ label: `Over ${REMIND_DAYS} days in stage`, kind: "alert" });
+  if (r.personal_data === true) flags.push({ label: "Personal data", kind: "data" });
+  if (r.financial_data === true) flags.push({ label: "Financial data", kind: "data" });
+  if (r.personal_data === null) flags.push({ label: "Data not sure", kind: "data" });
+  if (r.dpia_status === "Required" || r.dpia_status === "In progress")
+    flags.push({ label: `DPIA ${r.dpia_status.toLowerCase()}`, kind: "data" });
+  if (r.is_restricted) flags.push({ label: "Restricted", kind: "restricted" });
+  if (r.duplicate_of && r.stage !== "Closed")
+    flags.push({ label: `Possible duplicate of ${r.duplicate_of}`, kind: "duplicate" });
   if (r.stage === "Closed" && r.close_reason) flags.push({ label: r.close_reason, kind: "info" });
   return flags;
 }
 
-/** Sample data matching the mid-fi wireframes, used until the Supabase table exists. */
-export function sampleRequests(now: number): PipelineRequest[] {
-  const ago = (days: number) => new Date(now - days * DAY).toISOString();
-  const base = {
-    owner: null,
-    personal_data: false,
-    possible_duplicate: false,
-    fast_track: false,
-    escalated: false,
-    jira_key: null,
-    close_reason: null,
-  };
-  return [
-    { ...base, id: "1", ref: "AIF-0001", title: "Staff leaver forms", business_area: "HR", owner: "Digital Project Manager", stage: "Review", stage_changed_at: ago(3), updated_at: ago(1), personal_data: true },
-    { ...base, id: "2", ref: "AIF-0002", title: "Contracts tracked in a spreadsheet only one person can see", business_area: "Procurement", stage: "Review", stage_changed_at: ago(2), updated_at: ago(2), possible_duplicate: true },
-    { ...base, id: "3", ref: "AIF-0003", title: "Hackathon idea 1 of 6", business_area: "Estates", stage: "Review", stage_changed_at: ago(1), updated_at: ago(1) },
-    { ...base, id: "4", ref: "AIF-0004", title: "Room booking confirmations", business_area: "Estates", owner: "Digital Project Manager", stage: "Review", stage_changed_at: ago(5), updated_at: ago(4), fast_track: true },
-    { ...base, id: "5", ref: "AIF-0005", title: "Student finance query routing", business_area: "Finance", owner: "Digital Project Manager", stage: "Review", stage_changed_at: ago(6), updated_at: ago(3), escalated: true },
-    { ...base, id: "6", ref: "AIF-0006", title: "Supplier invoice matching", business_area: "Finance", owner: "AI Foundry Engineer", stage: "In progress", stage_changed_at: ago(20), updated_at: ago(16), jira_key: "LAF-101" },
-    { ...base, id: "7", ref: "AIF-0007", title: "Timetable change notices", business_area: "Registry", owner: "AI Foundry Engineer", stage: "In progress", stage_changed_at: ago(8), updated_at: ago(2), jira_key: "LAF-102" },
-    { ...base, id: "8", ref: "AIF-0008", title: "Task cut from about two weeks to about two hours", business_area: "Registry", owner: "Business owner", stage: "Live", stage_changed_at: ago(30), updated_at: ago(30), jira_key: "LAF-090" },
-    { ...base, id: "9", ref: "AIF-0009", title: "Monthly report put together by hand from a shared inbox", business_area: "IT/Digital", owner: "Digital Project Manager", stage: "Paused", stage_changed_at: ago(15), updated_at: ago(15) },
-    { ...base, id: "10", ref: "AIF-0010", title: "Visitor sign-in log", business_area: "Estates", owner: "Digital Project Manager", stage: "Deferred", stage_changed_at: ago(10), updated_at: ago(10) },
-    { ...base, id: "11", ref: "AIF-0011", title: "Second leaver form request", business_area: "HR", owner: "Digital Project Manager", stage: "Closed", stage_changed_at: ago(4), updated_at: ago(4), close_reason: "Duplicate" },
-  ];
+// ---------- Filters (wireframe 03: business area, owner, flags) ----------
+
+export const FLAG_FILTERS = {
+  all: "All requests",
+  overdue: `Over ${REMIND_DAYS} days in stage`,
+  data: "Personal or financial data",
+  duplicate: "Possible duplicates",
+  restricted: "Restricted",
+} as const;
+
+export type FlagFilter = keyof typeof FLAG_FILTERS;
+
+export type Filters = {
+  query: string;
+  department: string; // "" = all
+  owner: string; // "" = all, "none" = no owner yet
+  flag: FlagFilter;
+};
+
+export const NO_FILTERS: Filters = { query: "", department: "", owner: "", flag: "all" };
+
+export function matchesFilters(r: PipelineRequest, f: Filters, now: number): boolean {
+  const q = f.query.trim().toLowerCase();
+  if (q && ![r.title, r.department, r.owner ?? "", r.ref, r.jira_key ?? ""].some((v) => v.toLowerCase().includes(q)))
+    return false;
+  if (f.department && r.department !== f.department) return false;
+  if (f.owner === "none" && r.owner !== null) return false;
+  if (f.owner && f.owner !== "none" && r.owner !== f.owner) return false;
+  if (f.flag === "overdue" && !isOverdue(r, now)) return false;
+  if (f.flag === "data" && !needsDataCheck(r)) return false;
+  if (f.flag === "duplicate" && !(r.duplicate_of && r.stage !== "Closed")) return false;
+  if (f.flag === "restricted" && !r.is_restricted) return false;
+  return true;
 }
+
+/** Sorted, de-duplicated values for a filter dropdown. */
+export function optionsFor(requests: PipelineRequest[], pick: (r: PipelineRequest) => string | null): string[] {
+  return [...new Set(requests.map(pick).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b));
+}
+
+// ---------- Words for screen readers ----------
+
+/** The card's accessible name: everything a sighted user can read on the card (TC-38). */
+export function cardLabel(r: PipelineRequest, now: number): string {
+  const days = daysSince(r.status_since, now);
+  const parts = [
+    `${r.ref}: ${r.title}`,
+    r.department,
+    `owner ${r.owner ?? "not assigned yet"}`,
+    `${days} ${days === 1 ? "day" : "days"} in ${r.stage}`,
+  ];
+  if (r.jira_key) parts.push(`Jira ${r.jira_key}`);
+  const flags = flagsFor(r, now).map((f) => f.label);
+  if (flags.length) parts.push(`flags: ${flags.join(", ")}`);
+  return parts.join(", ");
+}
+
+/** Plain-language names for the decision outcomes that close a request. */
+export const CLOSE_REASONS: Record<string, string> = {
+  declined: "Declined",
+  duplicate: "Duplicate",
+  redirected: "Redirected",
+  no_build_required: "No build required",
+};
