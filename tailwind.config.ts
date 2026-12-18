@@ -51,6 +51,24 @@ export default {
           "4": "hsl(var(--chart-4))",
           "5": "hsl(var(--chart-5))",
         },
+        // LSBU brand colours (team design and build rules). Write
+        // bg-lsbu-purple, text-lsbu-hint and so on, never hex codes.
+        lsbu: {
+          purple: "#3A2658",
+          raspberry: "#B62E5F",
+          yellow: "#F3C148",
+          plum: "#842C7E",
+          red: "#DA1007",
+          "red-text": "#A30C05",
+          amber: "#B8860B",
+          lavender: "#EFEBF5",
+          grey: "#F4F4F4",
+          ink: "#141414",
+          mid: "#4A4A4A",
+          hint: "#5E5E5E",
+          line: "#8A8A8A",
+          soft: "#C4C4C4",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
